@@ -305,6 +305,77 @@ export const deletePyqTest = async (id: string) => {
   return response.data.data;
 };
 
+export type VideoFolderPayload = {
+  folderName: string;
+  isSubFolder?: boolean;
+  subFolderName?: string;
+  content?: string;
+};
+
+export type VideoFolder = VideoFolderPayload & {
+  _id: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type VideoFolderResponse<T> = {
+  data: T;
+  message: string;
+};
+
+function videoFolderAuth(token: string) {
+  return { headers: { Authorization: `Bearer ${token}` } };
+}
+
+export const getVideoFolders = async (token: string) => {
+  const response = await api.get<VideoFolderResponse<VideoFolder[]>>(
+    "/api/v1/admin/video-folders",
+    videoFolderAuth(token),
+  );
+  return response.data.data;
+};
+
+export const getVideoFolder = async (token: string, id: string) => {
+  const response = await api.get<VideoFolderResponse<VideoFolder>>(
+    `/api/v1/admin/video-folders/${encodeURIComponent(id)}`,
+    videoFolderAuth(token),
+  );
+  return response.data.data;
+};
+
+export const createVideoFolder = async (
+  token: string,
+  payload: VideoFolderPayload,
+) => {
+  const response = await api.post<VideoFolderResponse<VideoFolder>>(
+    "/api/v1/admin/video-folders",
+    payload,
+    videoFolderAuth(token),
+  );
+  return response.data.data;
+};
+
+export const updateVideoFolder = async (
+  token: string,
+  id: string,
+  payload: Partial<VideoFolderPayload>,
+) => {
+  const response = await api.patch<VideoFolderResponse<VideoFolder>>(
+    `/api/v1/admin/video-folders/${encodeURIComponent(id)}`,
+    payload,
+    videoFolderAuth(token),
+  );
+  return response.data.data;
+};
+
+export const deleteVideoFolder = async (token: string, id: string) => {
+  const response = await api.delete<VideoFolderResponse<VideoFolder>>(
+    `/api/v1/admin/video-folders/${encodeURIComponent(id)}`,
+    videoFolderAuth(token),
+  );
+  return response.data.data;
+};
+
 export type SubmissionLog = {
   _id: string;
   userId: string;

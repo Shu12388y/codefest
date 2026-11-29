@@ -77,6 +77,10 @@ const data = {
       url: "#",
       items: [
         {
+          title: "Video folders",
+          url: "/videos",
+        },
+        {
           title: "PYQ tests",
           url: "/pyq-tests",
         },

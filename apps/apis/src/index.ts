@@ -21,6 +21,7 @@ import { quizRouter } from "./services/client/quiz-service/routes/quiz.routes.js
 import { pyqTestRouter } from "./services/admin/pyq-test-service/routes/pyqTest.routes.js";
 import { pyqQuestionRouter } from "./services/admin/pyq-question-service/routes/pyqQuestion.routes.js";
 import { clientPyqRouter } from "./services/client/pyq-service/routes/pyq.routes.js";
+import { videoRouter } from "./services/admin/video-service/routes/video.routes.js";
 
 
 type NodeBindings = {
@@ -74,6 +75,7 @@ app.route("/api/v1/admin", analysisRouter);
 app.route("/api/v1/admin", submissionRouter);
 app.route("/api/v1/admin", pyqTestRouter);
 app.route("/api/v1/admin", pyqQuestionRouter);
+app.route("/api/v1/admin", videoRouter);
 
 app.route("/api/v1", clientBlogRouter);
 app.route("/api/v1", clientJobPostRouter);
