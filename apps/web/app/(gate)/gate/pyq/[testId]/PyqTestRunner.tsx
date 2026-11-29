@@ -268,7 +268,7 @@ export function PyqTestRunner() {
             </p>
           </div>
 
-          <article className="min-h-[360px] flex-1 px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+          <article className="min-h-90 flex-1 px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
             <div className="flex items-start gap-4">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#eaf2f9] text-sm font-bold text-[#174b79]">
                 {pyq.currentQuestion + 1}
@@ -441,7 +441,7 @@ export function PyqTestRunner() {
       </div>
 
       {confirmSubmit && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14263a]/55 p-4" role="presentation">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#14263a]/55 p-4" role="presentation">
           <section
             role="dialog"
             aria-modal="true"

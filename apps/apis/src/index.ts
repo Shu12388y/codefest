@@ -2,6 +2,8 @@ import { DB_CONNECT } from "./database/db.js";
 import { ENV } from "./env/env.js";
 import { serve as nodeServe } from "@hono/node-server";
 import { Hono } from "hono";
+import morgan from "morgan";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { authRouter } from "./services/admin/auth-service/routes/auth.routes.js";
 import { blogsRouter } from "./services/admin/blogs-service/routes/blogs.routes.js";
 import { dsaQuestionRouter } from "./services/admin/dsa-question-service/routes/dsaQuestion.route.js";
@@ -21,7 +23,27 @@ import { pyqQuestionRouter } from "./services/admin/pyq-question-service/routes/
 import { clientPyqRouter } from "./services/client/pyq-service/routes/pyq.routes.js";
 
 
-export const app = new Hono();
+type NodeBindings = {
+  incoming: IncomingMessage;
+  outgoing: ServerResponse;
+};
+
+const requestLogger = morgan("dev");
+
+export const app = new Hono<{ Bindings: NodeBindings }>();
+
+app.use("*", async (c, next) => {
+  await new Promise<void>((resolve, reject) => {
+    requestLogger(c.env.incoming, c.env.outgoing, (error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+  await next();
+});
 
 app.use(
   cors({
