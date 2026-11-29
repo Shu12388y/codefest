@@ -16,6 +16,9 @@ import { serve as inngestServe } from "inngest/hono";
 import { inngest,functions } from "./utils/inngest/inngest.js";
 import { judgeRouter } from "./services/client/code-engine-service/routes/judge.repo.js";
 import { quizRouter } from "./services/client/quiz-service/routes/quiz.routes.js";
+import { pyqTestRouter } from "./services/admin/pyq-test-service/routes/pyqTest.routes.js";
+import { pyqQuestionRouter } from "./services/admin/pyq-question-service/routes/pyqQuestion.routes.js";
+import { clientPyqRouter } from "./services/client/pyq-service/routes/pyq.routes.js";
 
 
 export const app = new Hono();
@@ -47,11 +50,14 @@ app.route("/api/v1/admin", jobPostRouter);
 app.route("/api/v1/admin", openRouterRoute);
 app.route("/api/v1/admin", analysisRouter);
 app.route("/api/v1/admin", submissionRouter);
+app.route("/api/v1/admin", pyqTestRouter);
+app.route("/api/v1/admin", pyqQuestionRouter);
 
 app.route("/api/v1", clientBlogRouter);
 app.route("/api/v1", clientJobPostRouter);
 app.route("/api/v1", judgeRouter);
 app.route("/api/v1", quizRouter);
+app.route("/api/v1", clientPyqRouter);
 
 
 DB_CONNECT(ENV.DB_URI)

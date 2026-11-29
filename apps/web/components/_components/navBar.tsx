@@ -32,6 +32,11 @@ const mainNav = [
     path: "/gate",
   },
   {
+    label: "Test Series",
+    icon: ClipboardList,
+    path: "/gate/pyq",
+  },
+  {
     label: "DSA Sheet",
     icon: Code2,
     path: "/dsa-sheets",
@@ -86,7 +91,10 @@ function PublicNavItem({
   const isActive =
     path === "/"
       ? pathname === "/"
-      : pathname === path || pathname.startsWith(`${path}/`);
+      : path === "/gate"
+        ? pathname === path ||
+          (pathname.startsWith(`${path}/`) && !pathname.startsWith("/gate/pyq"))
+        : pathname === path || pathname.startsWith(`${path}/`);
 
   return (
     <Link
@@ -116,7 +124,11 @@ export function Navbar() {
   const [moreOpen, setMoreOpen] = useState(false);
   const pathname = usePathname();
 
-  if (pathname.startsWith("/sign-in") || pathname.startsWith("/signup")) {
+  if (
+    pathname.startsWith("/sign-in") ||
+    pathname.startsWith("/signup") ||
+    pathname.startsWith("/gate/pyq/")
+  ) {
     return null;
   }
 
