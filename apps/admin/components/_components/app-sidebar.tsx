@@ -14,7 +14,7 @@ import {
   SidebarMenuSubItem,
 } from "../ui/sidebar"
 import { GalleryVerticalEndIcon, LogOut } from "lucide-react"
-import { Link, useNavigate } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
 import { useDispatch, useSelector } from "react-redux"
 import type { AppDispatch, RootState } from "../../store/store"
 import { logout } from "../../reducers/authReducer"
@@ -72,10 +72,25 @@ const data = {
         },
       ],
     },
+    {
+      title: "Test library",
+      url: "#",
+      items: [
+        {
+          title: "PYQ tests",
+          url: "/pyq-tests",
+        },
+        {
+          title: "Extracted questions",
+          url: "/pyq-questions",
+        },
+      ],
+    },
   ],
 }
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const dispatch = useDispatch<AppDispatch>()
+  const location = useLocation()
   const navigate = useNavigate()
   const email = useSelector((state: RootState) => state.auth.email)
   const profileLabel = email || "Administrator"
@@ -118,7 +133,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     {item.items.map((item) => (
                       <SidebarMenuSubItem key={item.title}>
                         <SidebarMenuSubButton
-                          isActive={item.isActive}
+                          isActive={
+                            location.pathname === item.url ||
+                            location.pathname.startsWith(`${item.url}/`)
+                          }
                           render={<Link to={item.url} />}
                         >
                           {item.title}

@@ -22,6 +22,7 @@
     "jsonwebtoken": "^9.0.3",
     "langchain": "^1.6.0",
     "mongoose": "^9.10.0",
+    "pdf.js-extract": "^1.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

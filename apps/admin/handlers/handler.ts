@@ -189,6 +189,122 @@ export const deleteQuestion = async (id: string) => {
   return response.data as { data?: { _id: string }; message?: string };
 };
 
+export type PyqTestPayload = {
+  name: string;
+  description?: string;
+  testType?: string;
+  price?: string;
+  isActive?: boolean;
+  questions?: string;
+  metaTag?: string;
+};
+
+export type PyqTest = PyqTestPayload & {
+  _id: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type PyqTestResponse<T> = {
+  data: T;
+  message: string;
+};
+
+export type GeneratedPyqQuestion = {
+  title: string;
+  description: string;
+  questionType: string;
+  correctAnswerScore: string;
+  wrongAnswerScore: string;
+  answerOptions: string[];
+  correctOption: string;
+  topic: string;
+  subtopic: string;
+};
+
+export type PyqQuestionSet = {
+  _id: string;
+  questions: Array<GeneratedPyqQuestion & { _id?: string }>;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export const extractPyqQuestions = async (file: File) => {
+  const formData = new FormData();
+  formData.append("pdf", file);
+
+  const response = await api.post<PyqTestResponse<PyqQuestionSet>>(
+    "/api/v1/admin/pyq-questions/upload",
+    formData,
+  );
+  return response.data.data;
+};
+
+export const getPyqQuestionSets = async () => {
+  const response = await api.get<PyqTestResponse<PyqQuestionSet[]>>(
+    "/api/v1/admin/pyq-questions",
+  );
+  return response.data.data;
+};
+
+export const getPyqQuestionSet = async (id: string) => {
+  const response = await api.get<PyqTestResponse<PyqQuestionSet>>(
+    `/api/v1/admin/pyq-questions/${id}`,
+  );
+  return response.data.data;
+};
+
+export const updatePyqQuestionSet = async (
+  id: string,
+  questions: GeneratedPyqQuestion[],
+) => {
+  const response = await api.patch<PyqTestResponse<PyqQuestionSet>>(
+    `/api/v1/admin/pyq-questions/${id}`,
+    { questions },
+  );
+  return response.data.data;
+};
+
+export const getPyqTests = async () => {
+  const response = await api.get<PyqTestResponse<PyqTest[]>>(
+    "/api/v1/admin/pyq-tests",
+  );
+  return response.data.data;
+};
+
+export const getPyqTest = async (id: string) => {
+  const response = await api.get<PyqTestResponse<PyqTest>>(
+    `/api/v1/admin/pyq-tests/${id}`,
+  );
+  return response.data.data;
+};
+
+export const createPyqTest = async (payload: PyqTestPayload) => {
+  const response = await api.post<PyqTestResponse<PyqTest>>(
+    "/api/v1/admin/pyq-tests",
+    payload,
+  );
+  return response.data.data;
+};
+
+export const updatePyqTest = async (
+  id: string,
+  payload: PyqTestPayload,
+) => {
+  const response = await api.patch<PyqTestResponse<PyqTest>>(
+    `/api/v1/admin/pyq-tests/${id}`,
+    payload,
+  );
+  return response.data.data;
+};
+
+export const deletePyqTest = async (id: string) => {
+  const response = await api.delete<PyqTestResponse<PyqTest>>(
+    `/api/v1/admin/pyq-tests/${id}`,
+  );
+  return response.data.data;
+};
+
 export type SubmissionLog = {
   _id: string;
   userId: string;
