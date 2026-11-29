@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { loginHandler, signupHandler } from "../handlers/handler";
+import { getStoredAuthToken } from "../utils/auth-storage";
 
 export interface AuthState {
     email: string;
@@ -12,7 +13,7 @@ export interface AuthState {
 const initialState: AuthState = {
     email: "",
     password: "",
-    token: null,
+    token: getStoredAuthToken(),
     loading: false,
     error: null,
 };
@@ -24,10 +25,17 @@ export const signup = createAsyncThunk(
     },
 );
 
-export const login = createAsyncThunk(
+export const login = createAsyncThunk<
+    { data: string },
+    { email: string; password: string }
+>(
     "auth/login",
-    async ({ email, password }: { email: string; password: string }) => {
-        return loginHandler({ email, password });
+    async ({ email, password }) => {
+        const response = await loginHandler({ email, password });
+        if (typeof response?.data !== "string" || !response.data) {
+            throw new Error("Login response did not include an authentication token.");
+        }
+        return { data: response.data };
     },
 );
 
