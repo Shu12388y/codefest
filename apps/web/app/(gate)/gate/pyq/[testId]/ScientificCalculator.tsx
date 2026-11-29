@@ -258,7 +258,7 @@ export function ScientificCalculator({ onClose }: { onClose: () => void }) {
   return (
     <section
       aria-label="Scientific calculator"
-      className="fixed bottom-16 right-4 top-20 z-[55] max-h-[calc(100vh-7rem)] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto border border-[#9eafbf] bg-[#f2f5f8] shadow-[0_18px_48px_rgba(13,31,49,0.28)] lg:bottom-20 lg:right-[320px] lg:top-auto"
+      className="fixed bottom-16 right-4 top-20 z-55 max-h-[calc(100vh-7rem)] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto border border-[#9eafbf] bg-[#f2f5f8] shadow-[0_18px_48px_rgba(13,31,49,0.28)] lg:bottom-20 lg:right-80 lg:top-auto"
     >
       <header className="flex items-center justify-between bg-[#203b56] px-4 py-3 text-white">
         <h2 className="text-sm font-bold">Scientific calculator</h2>

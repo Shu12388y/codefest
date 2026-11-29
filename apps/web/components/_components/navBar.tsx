@@ -112,7 +112,7 @@ function PublicNavItem({
           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
       )}
     >
-      <Icon className="h-[17px] w-[17px] shrink-0" />
+      <Icon className="h-4.25 w-4.25 shrink-0" />
 
       <span>{label}</span>
     </Link>
@@ -206,7 +206,7 @@ export function Navbar() {
                     onClick={handleDashboardClick}
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                   >
-                    <LayoutDashboard className="h-[17px] w-[17px]" />
+                    <LayoutDashboard className="h-4.25 w-4.25" />
                     Dashboard
                   </button>
                 </div>
@@ -287,7 +287,7 @@ export function Navbar() {
                 onClick={handleDashboardClick}
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               >
-                <LayoutDashboard className="h-[17px] w-[17px]" />
+                <LayoutDashboard className="h-4.25 w-4.25" />
                 Dashboard
               </button>
 
