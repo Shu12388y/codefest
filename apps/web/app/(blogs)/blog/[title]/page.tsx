@@ -3,15 +3,15 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { getBlog, getBlogs } from "@/lib/blogs";
+import { getBlog } from "@/lib/blogs";
 
 type BlogPageProps = { params: Promise<{ title: string }> };
 
 export const revalidate = 3600;
+export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  const blogs = await getBlogs();
-  return blogs.map((blog) => ({ title: blog.title }));
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
