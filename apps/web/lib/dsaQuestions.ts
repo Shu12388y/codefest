@@ -1,3 +1,5 @@
+import { authHeaders } from "./auth";
+
 export type DsaQuestion = {
   _id: string;
   title: string;
@@ -44,17 +46,15 @@ export const sampleDsaQuestions: DsaQuestion[] = [
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
-export async function getDsaQuestions(): Promise<DsaQuestion[]> {
-  try {
-    const response = await fetch(`${API_URL}/api/v1/admin/questions`, {
-      cache: "no-store",
-    });
-
-    if (!response.ok) return sampleDsaQuestions;
-
-    const result = (await response.json()) as { data?: DsaQuestion[] };
-    return result.data?.length ? result.data : sampleDsaQuestions;
-  } catch {
-    return sampleDsaQuestions;
+export async function getDsaQuestions(token: string): Promise<DsaQuestion[]> {
+  const response = await fetch(`${API_URL}/api/v1/questions`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(`Unable to load DSA questions: ${response.status}`);
   }
+
+  const result = (await response.json()) as { data?: DsaQuestion[] };
+  return result.data?.length ? result.data : sampleDsaQuestions;
 }

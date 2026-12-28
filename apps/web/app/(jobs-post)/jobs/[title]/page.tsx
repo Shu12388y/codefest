@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, BriefcaseBusiness, CalendarDays, CheckCircle2, GraduationCap, MapPin, WalletCards } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getJob } from "@/lib/jobs";
+import { getServerAuthToken } from "@/lib/serverAuth";
 
 type JobPageProps = { params: Promise<{ title: string }> };
 
@@ -13,7 +14,9 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
   const { title } = await params;
-  const job = await getJob(title);
+  const token = await getServerAuthToken();
+  if (!token) return { title: "Sign in to view this job" };
+  const job = await getJob(title, token);
   return job ? { title: `${job.title} | ${job.organization}`, description: job.overview } : { title: "Job not found" };
 }
 
@@ -23,7 +26,9 @@ function tags(job: NonNullable<Awaited<ReturnType<typeof getJob>>>) {
 
 export default async function JobDetailsPage({ params }: JobPageProps) {
   const { title } = await params;
-  const job = await getJob(title);
+  const token = await getServerAuthToken();
+  if (!token) redirect("/sign-in");
+  const job = await getJob(title, token);
   if (!job) notFound();
 
   const details = [

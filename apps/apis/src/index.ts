@@ -22,6 +22,11 @@ import { pyqTestRouter } from "./services/admin/pyq-test-service/routes/pyqTest.
 import { pyqQuestionRouter } from "./services/admin/pyq-question-service/routes/pyqQuestion.routes.js";
 import { clientPyqRouter } from "./services/client/pyq-service/routes/pyq.routes.js";
 import { videoRouter } from "./services/admin/video-service/routes/video.routes.js";
+import { clientUserAuthRouter } from "./services/client/auth-service/routes/userAuth.routes.js";
+import { clientUserPurchaseRouter } from "./services/client/user-purchase-service/routes/userPurchase.routes.js";
+import { clientNotesRouter } from "./services/client/notes-service/routes/notes.routes.js";
+import { notesRouter } from "./services/admin/notes-service/routes/notes.routes.js";
+import { clientDsaQuestionRouter } from "./services/client/dsa-question-service/routes/dsaQuestion.routes.js";
 
 
 type NodeBindings = {
@@ -76,9 +81,15 @@ app.route("/api/v1/admin", submissionRouter);
 app.route("/api/v1/admin", pyqTestRouter);
 app.route("/api/v1/admin", pyqQuestionRouter);
 app.route("/api/v1/admin", videoRouter);
+app.route("/api/v1/admin", notesRouter);
 
+// Mount public and role-specific routes before the root client routers' wildcard auth middleware.
+app.route("/api/v1/user-auth", clientUserAuthRouter);
+app.route("/api/v1/user-purchases", clientUserPurchaseRouter);
 app.route("/api/v1", clientBlogRouter);
+app.route("/api/v1", clientNotesRouter);
 app.route("/api/v1", clientJobPostRouter);
+app.route("/api/v1", clientDsaQuestionRouter);
 app.route("/api/v1", judgeRouter);
 app.route("/api/v1", quizRouter);
 app.route("/api/v1", clientPyqRouter);

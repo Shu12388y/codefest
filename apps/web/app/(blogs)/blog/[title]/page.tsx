@@ -1,29 +1,28 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { getBlog, getBlogs } from "@/lib/blogs";
+import { getBlog } from "@/lib/blogs";
+import { getServerAuthToken } from "@/lib/serverAuth";
 
 type BlogPageProps = { params: Promise<{ title: string }> };
 
-export const dynamic = "force-static";
-export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  const blogs = await getBlogs();
-  return blogs.map((blog) => ({ title: blog.title }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { title } = await params;
-  const blog = await getBlog(title);
+  const token = await getServerAuthToken();
+  if (!token) return { title: "Sign in to view this blog" };
+  const blog = await getBlog(title, token);
   return blog ? { title: blog.title, description: blog.body.slice(0, 160) } : { title: "Blog not found" };
 }
 
 export default async function BlogArticlePage({ params }: BlogPageProps) {
   const { title } = await params;
-  const blog = await getBlog(title);
+  const token = await getServerAuthToken();
+  if (!token) redirect("/sign-in");
+  const blog = await getBlog(title, token);
   if (!blog) notFound();
 
   return (

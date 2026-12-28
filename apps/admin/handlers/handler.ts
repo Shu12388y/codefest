@@ -376,6 +376,115 @@ export const deleteVideoFolder = async (token: string, id: string) => {
   return response.data.data;
 };
 
+export type NotesFolderPayload = {
+  folderName: string;
+  hasFolder?: boolean;
+  subfolderName?: string;
+};
+
+export type NotesFolder = NotesFolderPayload & {
+  _id: string;
+  hasFolder: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type NotesFile = {
+  _id: string;
+  folderName: string | NotesFolder;
+  pdfLink: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type NotesResponse<T> = {
+  data?: T;
+  message?: string;
+};
+
+export const getNotesFolders = async () => {
+  const response = await api.get<NotesResponse<NotesFolder[]>>("/api/v1/admin/notes/folders");
+  if (!Array.isArray(response.data.data)) {
+    throw new Error(response.data.message || "The notes service returned invalid folders.");
+  }
+  return response.data.data;
+};
+
+export const createNotesFolder = async (payload: NotesFolderPayload) => {
+  const response = await api.post<NotesResponse<NotesFolder>>(
+    "/api/v1/admin/notes/folders",
+    payload,
+  );
+  if (!response.data.data?._id) {
+    throw new Error(response.data.message || "The notes service did not return the created folder.");
+  }
+  return response.data.data;
+};
+
+export const updateNotesFolder = async (
+  id: string,
+  payload: Partial<NotesFolderPayload>,
+) => {
+  const response = await api.patch<NotesResponse<NotesFolder>>(
+    `/api/v1/admin/notes/folders/${encodeURIComponent(id)}`,
+    payload,
+  );
+  if (!response.data.data?._id) {
+    throw new Error(response.data.message || "The notes service did not return the updated folder.");
+  }
+  return response.data.data;
+};
+
+export const deleteNotesFolder = async (id: string) => {
+  await api.delete<NotesResponse<NotesFolder>>(
+    `/api/v1/admin/notes/folders/${encodeURIComponent(id)}`,
+  );
+  return id;
+};
+
+export const getNotesFiles = async (folderId: string) => {
+  const response = await api.get<NotesResponse<NotesFile[]>>(
+    `/api/v1/admin/notes/folders/${encodeURIComponent(folderId)}/files`,
+  );
+  if (!Array.isArray(response.data.data)) {
+    throw new Error(response.data.message || "The notes service returned invalid files.");
+  }
+  return response.data.data;
+};
+
+export const uploadNotesFiles = async (folderId: string, files: File[]) => {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("pdf", file));
+  const response = await api.post<NotesResponse<NotesFile[]>>(
+    `/api/v1/admin/notes/folders/${encodeURIComponent(folderId)}/files`,
+    formData,
+  );
+  if (!Array.isArray(response.data.data)) {
+    throw new Error(response.data.message || "The notes service did not return uploaded files.");
+  }
+  return response.data.data;
+};
+
+export const replaceNotesFile = async (id: string, file: File) => {
+  const formData = new FormData();
+  formData.append("pdf", file);
+  const response = await api.patch<NotesResponse<NotesFile>>(
+    `/api/v1/admin/notes/${encodeURIComponent(id)}`,
+    formData,
+  );
+  if (!response.data.data?._id) {
+    throw new Error(response.data.message || "The notes service did not return the updated file.");
+  }
+  return response.data.data;
+};
+
+export const deleteNotesFile = async (id: string) => {
+  await api.delete<NotesResponse<NotesFile>>(
+    `/api/v1/admin/notes/${encodeURIComponent(id)}`,
+  );
+  return id;
+};
+
 export type SubmissionLog = {
   _id: string;
   userId: string;

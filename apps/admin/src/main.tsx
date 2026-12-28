@@ -18,6 +18,7 @@ import PyqTestsManagement from "../pages/pyq-tests/pyq-tests.tsx";
 import PyqQuestionSets from "../pages/pyq-questions/pyq-questions.tsx";
 import PyqQuestionEditor from "../pages/pyq-questions/pyq-question-editor.tsx";
 import VideoLibraryManagement from "../pages/video-library/video-library.tsx";
+import NotesManagement from "../pages/notes/notes.tsx";
 import type { RootState } from "../store/store";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -52,6 +53,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="pyq-questions" element={<PyqQuestionSets />} />
             <Route path="pyq-questions/:id" element={<PyqQuestionEditor />} />
             <Route path="videos" element={<VideoLibraryManagement />} />
+            <Route path="notes" element={<NotesManagement />} />
 
           </Route>
         </Routes>

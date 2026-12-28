@@ -9,11 +9,12 @@ import { fetchPyqTests } from "@/store/pyqReducer";
 
 export function PyqTestCatalog() {
   const dispatch = useDispatch<AppDispatch>();
+  const token = useSelector((state: RootState) => state.auth.token);
   const { tests, listStatus, listError } = useSelector((state: RootState) => state.pyq);
 
   useEffect(() => {
-    if (listStatus === "idle") void dispatch(fetchPyqTests());
-  }, [dispatch, listStatus]);
+    if (token && listStatus === "idle") void dispatch(fetchPyqTests());
+  }, [dispatch, listStatus, token]);
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[#edf2f7] text-[#15263b]">
@@ -63,6 +64,21 @@ export function PyqTestCatalog() {
               <RefreshCw className="h-4 w-4" />
               Try again
             </button>
+          </section>
+        )}
+
+        {!token && (
+          <section className="mt-8 border border-[#cfd8e3] bg-white px-6 py-10 text-center">
+            <h2 className="text-lg font-semibold">Sign in to browse test papers</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Your account is required to open and submit a practice paper.
+            </p>
+            <Link
+              href="/sign-in"
+              className="mt-4 inline-flex min-h-10 items-center rounded-md bg-[#1761a0] px-4 text-sm font-semibold text-white hover:bg-[#124e83]"
+            >
+              Sign in
+            </Link>
           </section>
         )}
 

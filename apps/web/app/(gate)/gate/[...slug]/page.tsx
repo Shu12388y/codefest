@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "@/store/store";
@@ -22,6 +23,7 @@ export default function QuizPage() {
   const topic = slug[0] ? decodeURIComponent(slug[0]) : "GATE practice";
   const subtopic = slug[1] ? decodeURIComponent(slug[1]) : "";
   const dispatch = useDispatch<AppDispatch>();
+  const token = useSelector((state: RootState) => state.auth.token);
   const quiz = useSelector((state: RootState) => state.quiz);
   const [fullscreenWarning, setFullscreenWarning] = useState(false);
   const { questions, currentQuestion: current, selectedOption: selected, score } = quiz;
@@ -67,14 +69,30 @@ export default function QuizPage() {
   }
 
   useEffect(() => {
-    if (!id) {
+    if (!id || !token) {
       return;
     }
     void dispatch(loadQuizQuestions(id));
-  }, [id]);
+  }, [dispatch, id, token]);
 
   const question = questions[current];
   const progress = useMemo(() => (questions.length ? ((current + 1) / questions.length) * 100 : 0), [current, questions.length]);
+
+  if (!token) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <h1 className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+          Sign in to open this quiz
+        </h1>
+        <Link
+          href="/sign-in"
+          className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500"
+        >
+          Sign in
+        </Link>
+      </main>
+    );
+  }
 
   if (quiz.questionsLoading) {
     return <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50 dark:bg-slate-950"><div className="flex items-center gap-3 text-slate-600 dark:text-slate-300"><Loader2 className="h-5 w-5 animate-spin text-indigo-600" />Generating your quiz...</div></main>;

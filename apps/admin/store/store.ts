@@ -6,6 +6,7 @@ import jobReducer from "../reducers/jobReducer";
 import analyticsReducer from "../reducers/analyticsReducer";
 import questionReducer from "../reducers/questionReducer";
 import submissionReducer from "../reducers/submissionReducer";
+import notesReducer from "../reducers/notesReducer";
 
 const authPersistence = createListenerMiddleware();
 
@@ -38,6 +39,7 @@ export const store = configureStore({
         analytics: analyticsReducer,
         questions: questionReducer,
         submissions: submissionReducer,
+        notes: notesReducer,
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware().prepend(authPersistence.middleware),

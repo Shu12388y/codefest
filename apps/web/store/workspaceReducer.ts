@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { fetchAiHint } from "@/lib/aiHint";
+import { fetchAiHint, type AiHintResult } from "@/lib/aiHint";
+import { authHeaders } from "@/lib/auth";
 
 export type WorkspaceLanguage = "JavaScript" | "TypeScript" | "Python" | "Java";
 export type WorkspaceResult =
@@ -10,6 +11,21 @@ export type WorkspaceResult =
   | "code-error"
   | "error";
 export type SubmissionType = "test" | "submission";
+type ClientAuthState = { auth: { token: string | null } };
+
+type HintRequest = {
+  question: string;
+  code: string;
+  language: WorkspaceLanguage;
+};
+
+type SubmissionInput = {
+  code: string;
+  language: WorkspaceLanguage;
+  questionId: string;
+  userId: string;
+  type: SubmissionType;
+};
 
 export type WorkspaceState = {
   questionId: string | null;
@@ -52,10 +68,17 @@ const initialState: WorkspaceState = {
   submissionStatus: null,
 };
 
-export const requestHint = createAsyncThunk(
+export const requestHint = createAsyncThunk<
+  AiHintResult,
+  HintRequest,
+  { state: ClientAuthState }
+>(
   "workspace/requestHint",
-  async ({ question, code, language }: { question: string; code: string; language: WorkspaceLanguage }) =>
-    fetchAiHint({ question, code, language }),
+  async ({ question, code, language }, { getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to request a hint.");
+    return fetchAiHint({ question, code, language }, token);
+  },
 );
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
@@ -82,6 +105,13 @@ type ResultResponse = {
 
 type SubmissionOutcome = "passed" | "failed" | "code-error";
 
+type ExecuteSubmissionResult = {
+  status: string;
+  output: string;
+  outcome: SubmissionOutcome;
+  submitted: boolean;
+};
+
 const getSubmissionOutcome = (
   status: string,
   stderr: string,
@@ -102,7 +132,11 @@ const getSubmissionOutcome = (
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-export const executeSubmission = createAsyncThunk(
+export const executeSubmission = createAsyncThunk<
+  ExecuteSubmissionResult,
+  SubmissionInput,
+  { state: ClientAuthState }
+>(
   "workspace/executeSubmission",
   async ({
     code,
@@ -110,16 +144,13 @@ export const executeSubmission = createAsyncThunk(
     questionId,
     userId,
     type,
-  }: {
-    code: string;
-    language: WorkspaceLanguage;
-    questionId: string;
-    userId: string;
-    type: SubmissionType;
-  }) => {
+  }, { getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to run or submit code.");
+
     const submissionResponse = await fetch(`${API_URL}/api/v1/submit`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(token, { "Content-Type": "application/json" }),
       body: JSON.stringify({
         code,
         language_id: languageIds[language],
@@ -139,7 +170,7 @@ export const executeSubmission = createAsyncThunk(
       await wait(2000);
       const resultResponse = await fetch(
         `${API_URL}/api/v1/result?submissionId=${encodeURIComponent(submissionPayload.data)}`,
-        { cache: "no-store" },
+        { headers: authHeaders(token), cache: "no-store" },
       );
       const resultPayload = (await resultResponse.json()) as ResultResponse;
 

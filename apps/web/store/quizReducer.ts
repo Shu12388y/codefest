@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { authHeaders } from "@/lib/auth";
 
 export type QuizQuestion = {
   question: string;
@@ -41,16 +42,21 @@ const initialState: QuizState = {
 
 type GenerationResponse = { data?: string; message?: string };
 type QuestionsResponse = { data?: QuizQuestion[]; pending?: boolean; message?: string };
+type ClientAuthState = { auth: { token: string | null } };
 
-export const generateQuiz = createAsyncThunk(
+export const generateQuiz = createAsyncThunk<
+  string,
+  { topic: string; subtopic: string },
+  { state: ClientAuthState }
+>(
   "quiz/generate",
-  async (
-    { topic, subtopic }: { topic: string; subtopic: string },
-    { signal },
-  ) => {
+  async ({ topic, subtopic }, { signal, getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to generate a quiz.");
+
     const response = await fetch(`${API_URL}/api/v1/quiz/question`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(token, { "Content-Type": "application/json" }),
       body: JSON.stringify({ topic, subtopic }),
       signal,
     });
@@ -65,11 +71,19 @@ export const generateQuiz = createAsyncThunk(
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-export const loadQuizQuestions = createAsyncThunk(
+export const loadQuizQuestions = createAsyncThunk<
+  QuizQuestion[],
+  string,
+  { state: ClientAuthState }
+>(
   "quiz/loadQuestions",
-  async (id: string) => {
+  async (id, { getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to load quiz questions.");
+
     for (let attempt = 0; attempt < 60; attempt += 1) {
       const response = await fetch(`${API_URL}/api/v1/quiz/question/${encodeURIComponent(id)}`, {
+        headers: authHeaders(token),
         cache: "no-store",
       });
       const result = (await response.json()) as QuestionsResponse;

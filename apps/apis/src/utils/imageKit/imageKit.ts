@@ -18,9 +18,14 @@ export const imageKit = new ImageKit({
 });
 
 export type UploadableFile = File | Blob | Buffer | ArrayBuffer | string;
+export type ImageKitUploadOptions = {
+  fileName?: string;
+  folder?: string;
+};
 
 export const uploadFilesToImageKit = async (
   files: UploadableFile[] | UploadableFile,
+  options: ImageKitUploadOptions = {},
 ) => {
   if (!files) {
     throw new Error("Files are required");
@@ -38,8 +43,8 @@ export const uploadFilesToImageKit = async (
 
       const response = await imageKit.upload({
         file: fileBuffer,
-        fileName: getFileName(file, index),
-        folder: "/codefest",
+        fileName: options.fileName || getFileName(file, index),
+        folder: options.folder || "/codefest",
         useUniqueFileName: true,
       });
 
