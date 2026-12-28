@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   GraduationCap,
@@ -11,12 +11,13 @@ import {
   Code2,
   ClipboardList,
   Building2,
-  BookOpen,
+  BookOpenCheck,
   FileText,
   LayoutDashboard,
   Info,
   Mail,
   LogIn,
+  LogOut,
   ArrowRight,
   Menu,
   X,
@@ -24,6 +25,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/utils/cn";
+import { clearAuth } from "@/store/authReducer";
+import type { AppDispatch, RootState } from "@/store/store";
 
 const mainNav = [
   {
@@ -31,25 +34,25 @@ const mainNav = [
     icon: GraduationCap,
     path: "/gate",
   },
-  {
-    label: "Test Series",
-    icon: ClipboardList,
-    path: "/gate/pyq",
-  },
+  // {
+  //   label: "Test Series",
+  //   icon: ClipboardList,
+  //   path: "/gate/pyq",
+  // },
   {
     label: "DSA Sheet",
     icon: Code2,
     path: "/dsa-sheets",
   },
+  // {
+  //   label: "Jobs",
+  //   icon: Building2,
+  //   path: "/jobs",
+  // },
   {
-    label: "Jobs",
-    icon: Building2,
-    path: "/jobs",
-  },
-  {
-    label: "Resources",
-    icon: BookOpen,
-    path: "/resources",
+    label: "Notes",
+    icon: BookOpenCheck,
+    path: "/notes",
   },
   {
     label: "Blog",
@@ -123,6 +126,8 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const pathname = usePathname();
+  const dispatch = useDispatch<AppDispatch>();
+  const user = useSelector((state: RootState) => state.auth.user);
 
   if (
     pathname.startsWith("/sign-in") ||
@@ -216,7 +221,8 @@ export function Navbar() {
 
           {/* Desktop Auth */}
           <div className="ml-auto hidden items-center gap-2 lg:flex">
-            <SignedOut>
+            {!user ? (
+              <>
               <Link
                 href="/sign-in"
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
@@ -232,10 +238,28 @@ export function Navbar() {
                 Get Started
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-            </SignedOut>
-            <SignedIn>
-              <UserButton />
-            </SignedIn>
+              </>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    {user.firstname}
+                    {user.lastname ? ` ${user.lastname}` : ""}
+                  </p>
+                  <p className="max-w-40 truncate text-xs text-slate-500 dark:text-slate-400">
+                    {user.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => dispatch(clearAuth())}
+                  className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -311,7 +335,8 @@ export function Navbar() {
 
               {/* Mobile Auth */}
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-                <SignedOut>
+                {!user ? (
+                  <>
                   <Link
                     href="/sign-in"
                     onClick={() => setMobileOpen(false)}
@@ -329,12 +354,31 @@ export function Navbar() {
                     Get Started
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                </SignedOut>
-                <SignedIn>
-                  <div className="col-span-2 flex justify-end">
-                    <UserButton />
+                  </>
+                ) : (
+                  <div className="col-span-2 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        {user.firstname}
+                        {user.lastname ? ` ${user.lastname}` : ""}
+                      </p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {user.email}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dispatch(clearAuth());
+                        setMobileOpen(false);
+                      }}
+                      className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign out
+                    </button>
                   </div>
-                </SignedIn>
+                )}
               </div>
             </div>
           </div>

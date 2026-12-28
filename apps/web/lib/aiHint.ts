@@ -1,4 +1,5 @@
 import type { WorkspaceLanguage } from "@/store/workspaceReducer";
+import { authHeaders } from "./auth";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
 
@@ -13,10 +14,13 @@ export type AiHintResult = {
   improvedCode: string;
 };
 
-export async function fetchAiHint(payload: HintPayload): Promise<AiHintResult> {
+export async function fetchAiHint(
+  payload: HintPayload,
+  token: string,
+): Promise<AiHintResult> {
   const response = await fetch(`${API_URL}/api/v1/admin/hint`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders(token, { "Content-Type": "application/json" }),
     body: JSON.stringify(payload),
   });
 

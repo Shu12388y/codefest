@@ -81,6 +81,10 @@ const data = {
           url: "/videos",
         },
         {
+          title: "Notes",
+          url: "/notes",
+        },
+        {
           title: "PYQ tests",
           url: "/pyq-tests",
         },

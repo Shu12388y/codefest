@@ -61,6 +61,7 @@ export class AuthController {
       }
       const payload = {
         email: response.data.email,
+        role: "admin",
       };
       const _t = new JWT(payload, ENV.JWT_SECRET);
 

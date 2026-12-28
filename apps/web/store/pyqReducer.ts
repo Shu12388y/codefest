@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { authHeaders } from "@/lib/auth";
 
 export type PyqTestSummary = {
   _id: string;
@@ -59,6 +60,7 @@ type ApiResponse<T> = {
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
 const TEST_DURATION_SECONDS = 3 * 60 * 60;
+type ClientAuthState = { auth: { token: string | null } };
 
 const initialState: PyqState = {
   tests: [],
@@ -77,9 +79,14 @@ const initialState: PyqState = {
   result: null,
 };
 
-async function requestData<T>(path: string, init?: RequestInit): Promise<T> {
+async function requestData<T>(
+  path: string,
+  token: string,
+  init?: RequestInit,
+): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
+    headers: authHeaders(token, init?.headers),
     cache: "no-store",
   });
 
@@ -97,28 +104,54 @@ async function requestData<T>(path: string, init?: RequestInit): Promise<T> {
   return result.data;
 }
 
-export const fetchPyqTests = createAsyncThunk(
+export const fetchPyqTests = createAsyncThunk<
+  PyqTestSummary[],
+  void,
+  { state: ClientAuthState }
+>(
   "pyq/fetchTests",
-  async () => requestData<PyqTestSummary[]>("/api/v1/pyq-tests"),
+  async (_, { getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to browse test series.");
+    return requestData<PyqTestSummary[]>("/api/v1/pyq-tests", token);
+  },
 );
 
-export const fetchPyqTest = createAsyncThunk(
+export const fetchPyqTest = createAsyncThunk<
+  PyqTest,
+  string,
+  { state: ClientAuthState }
+>(
   "pyq/fetchTest",
-  async (id: string) =>
-    requestData<PyqTest>(`/api/v1/pyq-tests/${encodeURIComponent(id)}`),
+  async (id, { getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to open this test.");
+    return requestData<PyqTest>(
+      `/api/v1/pyq-tests/${encodeURIComponent(id)}`,
+      token,
+    );
+  },
 );
 
-export const submitPyqTest = createAsyncThunk(
+export const submitPyqTest = createAsyncThunk<
+  PyqSubmissionResult,
+  { id: string; answers: Record<number, string> },
+  { state: ClientAuthState }
+>(
   "pyq/submitTest",
-  async ({ id, answers }: { id: string; answers: Record<number, string> }) =>
-    requestData<PyqSubmissionResult>(
+  async ({ id, answers }, { getState }) => {
+    const token = getState().auth.token;
+    if (!token) throw new Error("Sign in to submit a test.");
+    return requestData<PyqSubmissionResult>(
       `/api/v1/pyq-tests/${encodeURIComponent(id)}/submit`,
+      token,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers }),
       },
-    ),
+    );
+  },
 );
 
 const pyqSlice = createSlice({

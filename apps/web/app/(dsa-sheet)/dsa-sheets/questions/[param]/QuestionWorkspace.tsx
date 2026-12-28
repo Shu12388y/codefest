@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useUser } from "@clerk/nextjs";
 import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronDown, Code2, Lightbulb, LoaderCircle, Play, RotateCcw, Send, Terminal, XCircle } from "lucide-react";
 import CodeMirror from "@uiw/react-codemirror";
 import ReactMarkdown from "react-markdown";
@@ -17,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { DsaQuestion } from "@/lib/dsaQuestions";
+import { authHeaders } from "@/lib/auth";
 import type { AppDispatch, RootState } from "@/store/store";
 import {
   initializeWorkspace,
@@ -35,7 +35,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export function QuestionWorkspace({ id }: QuestionWorkspaceProps) {
   const dispatch = useDispatch<AppDispatch>();
-  const { user } = useUser();
+  const { token, user } = useSelector((state: RootState) => state.auth);
   const { code, language, result, output, submitted, hint, improvedCode, hintLoading, hintError, submissionLoading, submissionStatus } = useSelector((state: RootState) => state.workspace);
   const [question, setQuestion] = useState<DsaQuestion | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,8 +55,12 @@ export function QuestionWorkspace({ id }: QuestionWorkspaceProps) {
     const questionId = decodeURIComponent(id);
 
     async function loadQuestion() {
+      if (!token) return;
       try {
-        const response = await fetch(`${API_URL}/api/v1/admin/question/${encodeURIComponent(questionId)}`, { cache: "no-store" });
+        const response = await fetch(
+          `${API_URL}/api/v1/question/${encodeURIComponent(questionId)}`,
+          { headers: authHeaders(token), cache: "no-store" },
+        );
         if (!response.ok) throw new Error("Question not found");
         const payload = (await response.json()) as { data?: DsaQuestion };
         if (active && payload.data) setQuestion(payload.data);
@@ -69,7 +73,23 @@ export function QuestionWorkspace({ id }: QuestionWorkspaceProps) {
 
     loadQuestion();
     return () => { active = false; };
-  }, [id]);
+  }, [id, token]);
+
+  if (!token) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+          Sign in to open this problem
+        </h1>
+        <Link
+          href="/sign-in"
+          className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700"
+        >
+          Sign in
+        </Link>
+      </main>
+    );
+  }
 
   if (loading) {
     return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><div className="h-7 w-56 animate-pulse rounded bg-slate-200 dark:bg-slate-800" /><div className="mt-6 grid gap-4 lg:grid-cols-2"><div className="h-128 rounded-md bg-slate-100 dark:bg-slate-900" /><div className="h-128 rounded-md bg-slate-100 dark:bg-slate-900" /></div></main>;

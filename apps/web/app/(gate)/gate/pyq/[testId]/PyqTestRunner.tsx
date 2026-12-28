@@ -63,6 +63,7 @@ export function PyqTestRunner() {
   const params = useParams<{ testId: string }>();
   const testId = params.testId;
   const dispatch = useDispatch<AppDispatch>();
+  const token = useSelector((state: RootState) => state.auth.token);
   const pyq = useSelector((state: RootState) => state.pyq);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
@@ -70,8 +71,8 @@ export function PyqTestRunner() {
   const question = test?.questions[pyq.currentQuestion];
 
   useEffect(() => {
-    if (testId) void dispatch(fetchPyqTest(testId));
-  }, [dispatch, testId]);
+    if (testId && token) void dispatch(fetchPyqTest(testId));
+  }, [dispatch, testId, token]);
 
   useEffect(() => {
     if (pyq.testStatus !== "succeeded" || pyq.result) return;
@@ -118,6 +119,22 @@ export function PyqTestRunner() {
     if (pyq.currentQuestion < test.questions.length - 1) {
       dispatch(visitQuestion(pyq.currentQuestion + 1));
     }
+  }
+
+  if (!token) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#edf2f7] px-4 text-center">
+        <section className="max-w-md border border-[#cfd8e3] bg-white p-8">
+          <h1 className="text-xl font-bold text-[#13263d]">Sign in to open this paper</h1>
+          <Link
+            href="/sign-in"
+            className="mt-5 inline-flex min-h-10 items-center rounded-md bg-[#1761a0] px-4 text-sm font-semibold text-white hover:bg-[#124e83]"
+          >
+            Sign in
+          </Link>
+        </section>
+      </main>
+    );
   }
 
   if (pyq.testStatus === "loading" || pyq.testStatus === "idle") {

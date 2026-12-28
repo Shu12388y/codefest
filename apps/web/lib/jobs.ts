@@ -1,3 +1,5 @@
+import { authHeaders } from "./auth";
+
 export type Job = {
   _id: string;
   title: string;
@@ -46,25 +48,24 @@ function normalizeJob(job: Partial<Job> & { _id?: string | { toString(): string 
   };
 }
 
-export async function getJobs(): Promise<Job[]> {
-  try {
-    const response = await fetch(`${API_URL}/api/v1/jobs`, { cache: "no-store" });
-    if (!response.ok) return [];
-    const result = (await response.json()) as { data?: Job[] };
-    return Array.isArray(result.data) ? result.data.map(normalizeJob) : [];
-  } catch {
-    return [];
-  }
+export async function getJobs(token: string): Promise<Job[]> {
+  const response = await fetch(`${API_URL}/api/v1/jobs`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`Unable to load jobs: ${response.status}`);
+  const result = (await response.json()) as { data?: Job[] };
+  return Array.isArray(result.data) ? result.data.map(normalizeJob) : [];
 }
 
-export async function getJob(title: string): Promise<Job | null> {
-  try {
-    const decodedTitle = decodeURIComponent(title);
-    const response = await fetch(`${API_URL}/api/v1/job/${encodeURIComponent(decodedTitle)}`, { cache: "no-store" });
-    if (!response.ok) return null;
-    const result = (await response.json()) as { data?: Job };
-    return result.data ? normalizeJob(result.data) : null;
-  } catch {
-    return null;
-  }
+export async function getJob(title: string, token: string): Promise<Job | null> {
+  const decodedTitle = decodeURIComponent(title);
+  const response = await fetch(
+    `${API_URL}/api/v1/job/${encodeURIComponent(decodedTitle)}`,
+    { headers: authHeaders(token), cache: "no-store" },
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Unable to load job: ${response.status}`);
+  const result = (await response.json()) as { data?: Job };
+  return result.data ? normalizeJob(result.data) : null;
 }
