@@ -38,7 +38,7 @@ const quizQuestionInputSchema = z.object({
 });
 
 const quizQuestionBatchInputSchema = quizQuestionInputSchema.extend({
-  count: z.number().int().min(1).max(50),
+  count: z.number().int().min(1).max(5),
 });
 
 function getModel() {

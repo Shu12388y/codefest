@@ -18,7 +18,7 @@ export class QuizController {
     try {
       const body = await c.req.json<QuizQuestionInput>();
       const input = quizQuestionInputSchema.parse(body);
-      const NUMBER_OF_QUESTION = 10;
+      const NUMBER_OF_QUESTION = 5;
       const ID = randomUUID();
       await inngest.send({
         name:"event/question.generation",
